@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OS Scheduling Simulator</title>
+  <meta name="description" content="Simulate CPU scheduling algorithms: FCFS, SJF, SRTN, Round Robin, Priority Preemptive and Non-Preemptive. Visualize Gantt charts and process metrics." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">⚡</span>
+        <span class="logo-text">CPU Scheduler</span>
+      </div>
+      <p class="header-sub">OS Process Scheduling Simulator</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Algorithm Selector -->
+    <section class="card algo-card">
+      <h2 class="section-title">Select Algorithm</h2>
+      <div class="algo-grid" id="algoGrid">
+        <button class="algo-btn active" data-algo="fcfs" id="btn-fcfs">
+          <span class="algo-badge">FCFS</span>
+          <span class="algo-label">First Come First Serve</span>
+          <span class="algo-type non-pre">Non-Preemptive</span>
+        </button>
+        <button class="algo-btn" data-algo="sjf" id="btn-sjf">
+          <span class="algo-badge">SJF</span>
+          <span class="algo-label">Shortest Job First</span>
+          <span class="algo-type non-pre">Non-Preemptive</span>
+        </button>
+        <button class="algo-btn" data-algo="srtn" id="btn-srtn">
+          <span class="algo-badge">SRTN</span>
+          <span class="algo-label">Shortest Remaining Time Next</span>
+          <span class="algo-type pre">Preemptive</span>
+        </button>
+        <button class="algo-btn" data-algo="rr" id="btn-rr">
+          <span class="algo-badge">RR</span>
+          <span class="algo-label">Round Robin</span>
+          <span class="algo-type pre">Preemptive</span>
+        </button>
+        <button class="algo-btn" data-algo="priority-np" id="btn-priority-np">
+          <span class="algo-badge">PRI</span>
+          <span class="algo-label">Priority Scheduling</span>
+          <span class="algo-type non-pre">Non-Preemptive</span>
+        </button>
+        <button class="algo-btn" data-algo="priority-p" id="btn-priority-p">
+          <span class="algo-badge">PRI*</span>
+          <span class="algo-label">Priority Scheduling</span>
+          <span class="algo-type pre">Preemptive</span>
+        </button>
+      </div>
+
+      <!-- Round Robin quantum -->
+      <div class="quantum-box" id="quantumBox" style="display:none;">
+        <label for="quantum" class="quantum-label">Time Quantum</label>
+        <input type="number" id="quantum" class="quantum-input" value="2" min="1" max="99" />
+      </div>
+    </section>
+
+    <!-- Process Input -->
+    <section class="card input-card">
+      <div class="input-header">
+        <h2 class="section-title">Process Input</h2>
+        <div class="input-actions">
+          <button class="btn btn-ghost" id="btnAddProcess">+ Add Process</button>
+          <button class="btn btn-ghost" id="btnClear">Clear All</button>
+          <button class="btn btn-ghost" id="btnSample">Load Sample</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="input-table" id="inputTable">
+          <thead>
+            <tr>
+              <th>Process</th>
+              <th>Arrival Time</th>
+              <th>Burst Time</th>
+              <th class="priority-col" id="priorityHeader" style="display:none;">Priority <span class="hint">(lower = higher)</span></th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="inputBody">
+            <!-- rows injected by JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Run Button -->
+    <div class="run-wrap">
+      <button class="btn btn-run" id="btnRun">
+        <span class="run-icon">▶</span> Run Simulation
+      </button>
+    </div>
+
+    <!-- Results -->
+    <section class="card result-card" id="resultSection" style="display:none;">
+      <h2 class="section-title">Results
+        <span class="algo-tag" id="algoTag"></span>
+      </h2>
+
+      <!-- Stats strip -->
+      <div class="stats-strip" id="statsStrip"></div>
+
+      <!-- Gantt Chart -->
+      <div class="gantt-section">
+        <h3 class="sub-title">Gantt Chart</h3>
+        <div class="gantt-scroll">
+          <div class="gantt-chart" id="ganttChart"></div>
+          <div class="gantt-timeline" id="ganttTimeline"></div>
+        </div>
+      </div>
+
+      <!-- Output Table -->
+      <div class="out-table-wrap">
+        <h3 class="sub-title">Process Table</h3>
+        <table class="out-table" id="outTable">
+          <thead>
+            <tr>
+              <th>Process</th>
+              <th>Arrival Time</th>
+              <th>Burst Time</th>
+              <th class="priority-col-out" id="priorityOutHeader" style="display:none;">Priority</th>
+              <th>Completion Time</th>
+              <th>Turnaround Time</th>
+              <th>Waiting Time</th>
+            </tr>
+          </thead>
+          <tbody id="outBody"></tbody>
+          <tfoot id="outFoot"></tfoot>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>CPU Scheduling Simulator &mdash; FCFS · SJF · SRTN · RR · Priority</p>
+  </footer>
+
+  <script src="algorithms.js"></script>
+  <script src="ui.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
